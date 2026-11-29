@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# VS Code
+.vscode/
+
+# generated files (re-created by running the steps)
+data/processed/*
+!data/processed/.gitkeep
+models/*
+!models/.gitkeep
