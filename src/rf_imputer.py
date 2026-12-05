@@ -55,6 +55,7 @@ class RFImputer:
         self.order_ = mask.sum().sort_values().index.tolist()
         X_imp = self._initial_fill(X)
         self.models_ = {}
+        self.history_ = []
 
         for it in range(1, self.max_iter + 1):
             X_old = X_imp.copy()
@@ -75,6 +76,7 @@ class RFImputer:
             diff = ((X_imp[num] - X_old[num]) ** 2).sum().sum()
             denom = (X_imp[num] ** 2).sum().sum() + 1e-12
             change = diff / denom
+            self.history_.append({"iteration": it, "relative_change": change})
             print(f"  RF-imputer iter {it:2d}: relative change = {change:.6f}")
             if it > 1 and change < self.tol:
                 break

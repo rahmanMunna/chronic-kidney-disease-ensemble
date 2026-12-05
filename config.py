@@ -13,13 +13,19 @@ DATA_RAW = ROOT / "data" / "raw"
 DATA_PROCESSED = ROOT / "data" / "processed"
 MODELS_DIR = ROOT / "models"
 RESULTS_DIR = ROOT / "results"
-FIG_DIR = RESULTS_DIR / "figures"
 
 RAW_ARFF = DATA_RAW / "chronic_kidney_disease_full.arff"
 CLEAN_CSV = DATA_PROCESSED / "ckd_clean.csv"
 
-for d in (DATA_RAW, DATA_PROCESSED, MODELS_DIR, RESULTS_DIR, FIG_DIR):
+for d in (DATA_RAW, DATA_PROCESSED, MODELS_DIR, RESULTS_DIR):
     d.mkdir(parents=True, exist_ok=True)
+
+
+def step_dir(n):
+    """Folder for everything a step produces: results/step<n>_logs/"""
+    d = RESULTS_DIR / f"step{n}_logs"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
 
 # ---------------------------------------------------------------- split ratios
 # 70% train / 15% validation / 15% test  (stratified)  -> 280 / 60 / 60 records

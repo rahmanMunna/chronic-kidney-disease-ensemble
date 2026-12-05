@@ -1,10 +1,11 @@
 """
-Save everything printed in the terminal to a text file as well.
+Save everything a step prints in the terminal to a text file in that step's folder.
 
 Usage (first lines of a step script):
     from src.logger import start_log
-    start_log("step6_gwo_optimize")
--> writes results/logs/step6_gwo_optimize_<date_time>.txt
+    OUT = start_log(1, "load_and_clean")
+-> creates results/step1_logs/ and writes step1_log_<date_time>.txt there.
+   Returns the folder, so the step can save its CSVs and figures in it too.
 """
 import sys
 from datetime import datetime
@@ -26,14 +27,14 @@ class _Tee:
             s.flush()
 
 
-def start_log(step_name):
-    log_dir = C.RESULTS_DIR / "logs"
-    log_dir.mkdir(parents=True, exist_ok=True)
+def start_log(step_no, step_name):
+    out_dir = C.step_dir(step_no)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    path = log_dir / f"{step_name}_{stamp}.txt"
+    path = out_dir / f"step{step_no}_log_{stamp}.txt"
     f = open(path, "w", encoding="utf-8")
     sys.stdout = _Tee(sys.__stdout__, f)
     sys.stderr = _Tee(sys.__stderr__, f)
-    print(f"# {step_name}  |  run at {datetime.now():%Y-%m-%d %H:%M:%S}  |  seed = {C.SEED}")
-    print(f"# log file: {path}\n")
-    return path
+    print(f"# Step {step_no}: {step_name}  |  run at {datetime.now():%Y-%m-%d %H:%M:%S}"
+          f"  |  seed = {C.SEED}")
+    print(f"# outputs folder: {out_dir}\n")
+    return out_dir

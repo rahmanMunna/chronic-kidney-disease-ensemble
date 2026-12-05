@@ -4,9 +4,14 @@ STEP 4 - Standardise features, then balance the TRAINING set with SMOTE.
   Binary 0/1 columns are left as they are.
 - SMOTE-NC (SMOTE for mixed numeric + categorical data) creates synthetic
   not-CKD records ONLY in the training set. Validation and test stay real.
-Output: data/processed/train_ready.csv (balanced), val_ready.csv, test_ready.csv
+Pipeline output : data/processed/{train,val,test}_ready.csv, models/scaler.joblib
+Saved in results/step4_logs/:
+  step4_log_<time>.txt, class_balance.csv, scaler_parameters.csv, class_balance.png
 """
 import joblib
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import pandas as pd
 from imblearn.over_sampling import SMOTENC
 from sklearn.preprocessing import StandardScaler
@@ -15,7 +20,7 @@ import config as C
 from src.data_utils import load_split
 from src.logger import start_log
 
-start_log("step4_scale_smote")
+OUT = start_log(4, "scale_smote")
 
 X_train, y_train = load_split("train_imputed")
 X_val, y_val = load_split("val_imputed")
@@ -36,9 +41,24 @@ cat_idx = [C.FEATURES.index(c) for c in C.BINARY_COLS]
 smote = SMOTENC(categorical_features=cat_idx, random_state=C.SEED, k_neighbors=5)
 X_bal, y_bal = smote.fit_resample(X_train_s, y_train)
 
-print("Training set class counts")
-print(f"  before SMOTE: CKD = {(y_train == 1).sum()}, not-CKD = {(y_train == 0).sum()}")
-print(f"  after  SMOTE: CKD = {(y_bal == 1).sum()}, not-CKD = {(y_bal == 0).sum()}")
+balance = pd.DataFrame({
+    "before_SMOTE": [int((y_train == 1).sum()), int((y_train == 0).sum()), len(y_train)],
+    "after_SMOTE": [int((y_bal == 1).sum()), int((y_bal == 0).sum()), len(y_bal)],
+}, index=["CKD", "not-CKD", "total"])
+balance["synthetic_added"] = balance["after_SMOTE"] - balance["before_SMOTE"]
+print("Training set class balance:")
+print(balance.to_string())
+balance.to_csv(OUT / "class_balance.csv", index_label="class")
+
+pd.DataFrame({"feature": C.SCALE_COLS, "mean": scaler.mean_,
+              "std": scaler.scale_}).to_csv(OUT / "scaler_parameters.csv", index=False)
+
+balance.loc[["CKD", "not-CKD"], ["before_SMOTE", "after_SMOTE"]].T.plot(
+    kind="bar", rot=0, figsize=(5.5, 4), color=["#C44E52", "#4C72B0"])
+plt.ylabel("Records")
+plt.title("Training set: before vs after SMOTE")
+plt.tight_layout()
+plt.savefig(OUT / "class_balance.png", dpi=300)
 
 for name, X, y in [("train", X_bal, y_bal), ("val", X_val_s, y_val),
                    ("test", X_test_s, y_test)]:
@@ -48,3 +68,4 @@ for name, X, y in [("train", X_bal, y_bal), ("val", X_val_s, y_val),
     print(f"Saved {name}_ready.csv  ({len(out)} records)")
 
 joblib.dump(scaler, C.MODELS_DIR / "scaler.joblib")
+print(f"Saved step outputs in: {OUT}")
