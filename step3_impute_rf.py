@@ -9,6 +9,9 @@ import pandas as pd
 import config as C
 from src.data_utils import load_split
 from src.rf_imputer import RFImputer, snap_to_valid
+from src.logger import start_log
+
+start_log("step3_impute_rf")
 
 X_train, y_train = load_split("train_raw")
 X_val, y_val = load_split("val_raw")
@@ -24,8 +27,7 @@ imputer = RFImputer(
 print("Fitting RF imputer on the training set ...")
 imputer.fit(X_train)
 
-for name, X, y in [("train", X_train, y_train), ("val", X_val, y_val),
-                   ("test", X_test, y_test)]:
+for name, X, y in [("train", X_train, y_train), ("val", X_val, y_val),("test", X_test, y_test)]:
     before = X.isna().sum().sum()
     X_imp = snap_to_valid(imputer.transform(X), C.BINARY_COLS, C.ORDINAL_VALUES)
     out = pd.concat([X_imp.reset_index(drop=True), y.reset_index(drop=True)], axis=1)

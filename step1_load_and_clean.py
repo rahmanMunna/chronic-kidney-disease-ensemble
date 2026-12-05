@@ -8,6 +8,9 @@ import matplotlib.pyplot as plt
 
 import config as C
 from src.data_utils import clean, load_raw
+from src.logger import start_log
+
+start_log("step1_load_and_clean")
 
 raw = load_raw()
 df = clean(raw)

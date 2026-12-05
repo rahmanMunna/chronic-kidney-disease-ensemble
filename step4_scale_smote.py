@@ -13,6 +13,9 @@ from sklearn.preprocessing import StandardScaler
 
 import config as C
 from src.data_utils import load_split
+from src.logger import start_log
+
+start_log("step4_scale_smote")
 
 X_train, y_train = load_split("train_imputed")
 X_val, y_val = load_split("val_imputed")

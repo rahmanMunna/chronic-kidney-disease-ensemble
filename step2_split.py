@@ -8,6 +8,9 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 import config as C
+from src.logger import start_log
+
+start_log("step2_split")
 
 df = pd.read_csv(C.CLEAN_CSV)
 

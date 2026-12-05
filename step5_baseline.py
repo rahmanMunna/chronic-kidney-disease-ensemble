@@ -10,6 +10,9 @@ import config as C
 from src.data_utils import load_split
 from src.ensemble import DTLREnsemble, default_params
 from src.metrics import evaluate
+from src.logger import start_log
+
+start_log("step5_baseline")
 
 X_train, y_train = load_split("train_ready")
 X_val, y_val = load_split("val_ready")
